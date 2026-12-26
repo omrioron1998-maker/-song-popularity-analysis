@@ -41,7 +41,13 @@ catalog. Excluding them (popularity > 0 only) leaves the trend unchanged
 - **Genre is a single label** per track and likely artist-level, which blurs genre-stratified checks.
 - Key/mode come from automated audio analysis and carry classification error,
   especially for older or live recordings.
+### Measurement Reliability Check (Qualitative Audit)
+Because automated audio analysis can misclassify distorted guitars, power chords, and modal riffs, I audited duplicate recordings and genre-mislabeled tracks in the full raw dataset:
 
+- **Duplicate-version inconsistency:** Across 6 major metal bands (`Black Sabbath`, `Megadeth`, `Pantera`, `Opeth`, `Gojira`, `Death`), 279 songs appear in multiple versions (remasters, live, studio). In **90 of them (32.3%)**, Spotify assigns opposite `mode` values (Major vs. Minor) to different versions of the same song.
+  - Example: Death's *"1,000 Eyes"* is tagged `F# Minor` (studio remaster) vs. `D Major` (live, despite a `valence` of `0.033`).
+  - Example: Red Hot Chili Peppers' *"Can't Stop"* appears as `A Major` (popularity 87) and `E Minor` (popularity 57 and 36), while *"Californication"* appears 5 separate times (popularity ranging from 0 to 86).
+- **Coarse genre labels:** Metal has no top-level label in `genre` — all **97,045 tracks** tagged with `metal` in the raw `niche_genres` column (17.6% of the dataset) are folded into `Rock`. Even within those metal tracks, Spotify still classifies **58.4%** as Major and **41.6%** as Minor, likely reflecting classifier bias on heavy/modal guitar riffs rather than musical intent.
 ## Reproduce
 
 1. Download `songs.csv` from the Kaggle dataset above (not redistributed here).
