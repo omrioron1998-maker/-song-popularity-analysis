@@ -26,6 +26,17 @@ reduced to nine columns: `popularity, genre, year, duration_ms, key, mode, tempo
   a 3.4× higher hit rate than songs over 6 minutes. The winning combination overall is
   minor mode at 2:30–3:30 (mean 19.52, 7.13% hits).
 
+## Visuals
+
+### 1. Minor vs. Major across genres
+![Minor vs Major popularity by genre](figures/mode_by_genre.png)
+
+### 2. The "black keys" genre confound
+![Black-key share and popularity by genre](figures/black_keys_confound.png)
+
+### 3. Song length vs. hit rate (2018–2025)
+![Hit rate by duration bucket in the streaming era](figures/duration_hit_rate.png)
+
 ## Robustness
 
 27% of tracks (148,778) have popularity 0 — old recordings, deluxe editions, unplayed
@@ -41,22 +52,28 @@ catalog. Excluding them (popularity > 0 only) leaves the trend unchanged
 - **Genre is a single label** per track and likely artist-level, which blurs genre-stratified checks.
 - Key/mode come from automated audio analysis and carry classification error,
   especially for older or live recordings.
+
 ### Measurement Reliability Check (Qualitative Audit)
+
 Because automated audio analysis can misclassify distorted guitars, power chords, and modal riffs, I audited duplicate recordings and genre-mislabeled tracks in the full raw dataset:
 
 - **Duplicate-version inconsistency:** Across 6 major metal bands (`Black Sabbath`, `Megadeth`, `Pantera`, `Opeth`, `Gojira`, `Death`), 279 songs appear in multiple versions (remasters, live, studio). In **90 of them (32.3%)**, Spotify assigns opposite `mode` values (Major vs. Minor) to different versions of the same song.
   - Example: Death's *"1,000 Eyes"* is tagged `F# Minor` (studio remaster) vs. `D Major` (live, despite a `valence` of `0.033`).
   - Example: Red Hot Chili Peppers' *"Can't Stop"* appears as `A Major` (popularity 87) and `E Minor` (popularity 57 and 36), while *"Californication"* appears 5 separate times (popularity ranging from 0 to 86).
-- **Coarse genre labels:** Metal has no top-level label in `genre` — all **97,045 tracks** tagged with `metal` in the raw `niche_genres` column (17.6% of the dataset) are folded into `Rock`. Even within those metal tracks, Spotify still classifies **58.4%** as Major and **41.6%** as Minor, likely reflecting classifier bias on heavy/modal guitar riffs rather than musical intent.
+- **Coarse genre labels:** Metal has no top-level label in `genre`. Out of **97,045 tracks** tagged with `metal` in the raw `niche_genres` column (17.6% of the dataset), **94.8% (91,971)** are folded into `Rock`, with the remaining 5.2% split mainly across `Hip-Hop` (2,586), `Electronic` (1,821), and `Folk` (499). Even within those metal tracks, Spotify still classifies **58.4%** as Major and **41.6%** as Minor, likely reflecting classifier bias on heavy/modal guitar riffs rather than musical intent.
+
 ## Reproduce
 
 1. Download `songs.csv` from the Kaggle dataset above (not redistributed here).
 2. `Rscript src/prepare_data.R` — reduces it to `songs_slim.csv` (9 columns).
 3. `pip install -r requirements.txt && python src/analysis.py` — prints all tables above.
+4. `python src/make_plots.py` — generates the charts in `figures/`.
 
 ## Repository contents
 
 - `src/prepare_data.R` — column reduction (R)
 - `src/analysis.py` — mode/key/duration analysis, Mann-Whitney U, Cohen's d,
   genre confounder check, decade trends (Python: pandas, numpy, scipy)
+- `src/make_plots.py` — generates portfolio-ready visualizations (`matplotlib`)
+- `figures/` — exported PNG charts
 - `requirements.txt`
